@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: tools/test.sh      # agent-notes check, compile, ruff, shellcheck, unit tests
+
+  integration:
+    # the whole suite against a throwaway Ork started from the server's main branch
+    runs-on: ubuntu-latest
+    needs: lint-unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y tmux ttyd
+      - run: git clone --depth 1 https://github.com/orkbox/ork upstream/ork
+      - run: pip install -e ".[dev]" cryptography
+      - run: scripts/devserver.sh start
+      - run: pytest -q
+      - if: always()
+        run: |
+          scripts/devserver.sh stop
+          tail -n 50 .dev/server.log || true

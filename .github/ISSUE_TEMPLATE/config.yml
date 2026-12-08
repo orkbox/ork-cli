@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problem with the Ork server
+    url: https://github.com/orkbox/ork/issues
+    about: Server-side bugs and features belong to the Ork repository.
+  - name: Security vulnerability
+    url: https://github.com/orkbox/ork-cli/security/advisories/new
+    about: Report it privately, not as an issue.

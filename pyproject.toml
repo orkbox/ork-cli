@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ork-cli"
+dynamic = ["version"]
+description = "Terminal client for Ork, the harness for your harnesses."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "The Ork authors" }]
+keywords = ["ork", "tui", "textual", "ai", "coding-agents", "self-hosted"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console :: Curses",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+    "Topic :: Terminals",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "textual[syntax]>=8.2",
+    "httpx>=0.28",
+    "websockets>=14",
+    "segno>=1.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.8"]
+
+[project.urls]
+Homepage = "https://github.com/orkbox/ork-cli"
+Source = "https://github.com/orkbox/ork-cli"
+Issues = "https://github.com/orkbox/ork-cli/issues"
+Changelog = "https://github.com/orkbox/ork-cli/blob/main/CHANGELOG.md"
+Ork = "https://github.com/orkbox/ork"
+
+[project.scripts]
+ork = "ork_cli.__main__:main"
+ork-cli = "ork_cli.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["ork_cli*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "ork_cli.__version__"}
+
+[tool.setuptools.package-data]
+ork_cli = ["tui/*.tcss"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E731", "E741"]

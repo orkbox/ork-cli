@@ -1,0 +1,104 @@
+/* ork-cli — colours from Ork's web UI */
+Screen { background: #0f1115; color: #e6e8ee; }
+
+#header { height: 1; background: #171a21; padding: 0 1; }
+
+#body { height: 1fr; }
+#sidebar { width: 32; background: #12151b; border-right: solid #2a2f3a; padding: 0 1; }
+#view { width: 1fr; padding: 0 1; }
+.main-view { height: 1fr; }
+
+#shell { height: 12; border-top: solid #2a2f3a; background: #0c0e12; }
+#shell.tall { height: 70%; }
+#shell-log { height: 1fr; background: #0c0e12; padding: 0 1; scrollbar-size-vertical: 1; }
+#prompt-row { height: 1; background: #12151b; }
+#prompt { width: auto; padding: 0 0 0 1; }
+#prompt-input { border: none; height: 1; padding: 0; background: #12151b; width: 1fr; }
+#prompt-input:focus { border: none; background: #151922; }
+
+.view-title { height: auto; padding: 1 0 0 0; }
+.hint { height: auto; max-height: 3; color: #8a92a3; }
+.crumb { height: 1; padding: 0 0 0 0; }
+.sub-title { height: 1; margin-top: 1; }
+.node-table { height: 1fr; background: #0f1115; }
+NodeTable > .datatable--header { background: #171a21; color: #8a92a3; text-style: bold; }
+NodeTable > .datatable--cursor { background: #5b8cff 30%; }
+NodeTable:focus > .datatable--cursor { background: #5b8cff 55%; }
+
+/* home */
+#home-top { height: auto; padding: 1 0 0 0; }
+#home-logo { width: auto; padding: 0 4 0 1; }
+#home-stats { width: 1fr; padding: 1 0 0 2; border-left: solid #2a2f3a; }
+
+/* project page */
+#proj-head { height: auto; padding: 1 1 0 1; border-left: thick #5b8cff; margin: 1 0 0 0; }
+#proj-tabs { margin-top: 1; }
+#proj-panes { height: 1fr; }
+#pane-chat, #pane-files, #pane-kb { height: 1fr; padding: 1 0 0 0; }
+#pane-settings { height: 1fr; padding: 1 1 0 1; }
+#chat-status { height: auto; padding: 0 1; background: #171a21; border: round #2a2f3a; }
+#chat-buttons { height: auto; margin-top: 1; }
+#chat-buttons Button { margin-right: 1; }
+.info-box { height: auto; margin-top: 1; padding: 0 1; border: round #2a2f3a; }
+.switch-row { height: auto; margin-top: 1; }
+.switch-row Label { padding: 1 2 0 1; }
+#ps-name, #ps-group { margin-top: 0; }
+#ps-desc { height: 4; }
+.switch-row Button { margin-right: 1; }
+.danger-row { margin-top: 2; }
+
+/* forms */
+.form-label { margin-top: 1; color: #8a92a3; }
+.form-help { color: #4a5060; }
+.form-multi { height: 5; }
+.form-choices { height: auto; max-height: 10; }
+
+/* dialogs */
+ModalScreen { align: center middle; background: #000000 50%; }
+.dialog { width: 72; height: auto; max-height: 90%; background: #171a21;
+          border: round #5b8cff; padding: 1 2; }
+.dialog.form { width: 90; }
+.form-body { height: auto; max-height: 30; }
+.dialog-q { margin-bottom: 1; }
+.dialog-buttons { height: auto; margin-top: 1; align-horizontal: right; }
+.dialog-buttons Button { margin-left: 1; }
+#form-error { height: auto; }
+
+/* viewer / editor */
+#viewer-title, #editor-title { height: 1; background: #171a21; padding: 0 1; }
+#viewer-scroll { height: 1fr; padding: 0 1; }
+#viewer-md { height: 1fr; }
+#editor-area { height: 1fr; }
+
+/* login */
+LoginScreen { align: center middle; }
+#login-box { width: 70; height: auto; padding: 1 2; border: round #2a2f3a; background: #12151b; }
+#login-logo { width: auto; margin-bottom: 1; }
+#login-error { height: auto; margin-top: 1; }
+#login-go { margin-top: 1; width: 100%; }
+.hidden { display: none; }
+
+/* small terminals */
+Screen.short #shell { height: 7; }
+Screen.short #shell.tall { height: 70%; }
+Screen.short #home-top { display: none; }
+Screen.short #proj-head { margin: 0; padding: 0 1; }
+Screen.short #proj-tabs { margin-top: 0; }
+Screen.short .view-title { padding: 0; }
+Screen.short #pane-chat, Screen.short #pane-files, Screen.short #pane-kb { padding: 0; }
+Screen.short #chat-buttons { margin-top: 0; }
+Screen.short #chat-buttons Button { min-width: 10; height: 1; border: none; }
+Screen.narrow #home-stats { display: none; }
+
+/* server list */
+ServersScreen { align: center middle; }
+#servers-box { width: 100; max-width: 100%; height: auto; max-height: 100%; padding: 1 2;
+               border: round #2a2f3a; background: #12151b; }
+#servers-logo { width: auto; margin-bottom: 1; }
+#servers-title { height: 1; margin-bottom: 1; }
+#servers-table { height: auto; max-height: 14; background: #12151b; }
+#servers-table > .datatable--cursor { background: #5b8cff 55%; }
+#servers-empty { height: auto; }
+Screen.short #servers-logo { display: none; }
+.dialog.chat-notice { width: 76; }
+.chat-notice .switch-row Label { padding: 1 2 0 1; }

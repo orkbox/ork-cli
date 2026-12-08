@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in ork-cli does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove keys, passwords, domains and IP addresses before posting. Security problems go to SECURITY.md, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ork-cli version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Ork server version
+  - type: input
+    id: env
+    attributes:
+      label: Terminal, OS, Python version
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or traceback
+      render: text

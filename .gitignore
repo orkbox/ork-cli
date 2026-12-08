@@ -1,0 +1,23 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.cache/
+*.log
+.env
+# the server clone and the dev instance's data (scripts/devserver.sh)
+upstream/
+.dev/
+# agent notes and private plans stay out of the repository (tools/test.sh lint)
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.codex/
+.cursor/
+*.draft.md

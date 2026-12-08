@@ -1,0 +1,66 @@
+name: Release
+
+# A tag vX.Y.Z (made with tools/release.sh) builds the package, creates the GitHub release with
+# the changelog entry and uploads to PyPI with Trusted Publishing (no token).
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tag matches the package version
+        run: |
+          v="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' ork_cli/__init__.py)"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, package $v"; exit 1; }
+      - run: pip install build twine && python -m build && twine check dist/*
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '
+            $0 ~ "^## \\[" v "\\]" {on=1; next}
+            on && /^## \[/ {exit}
+            on {print}' CHANGELOG.md > dist/NOTES.md
+          test -s dist/NOTES.md || { echo "no CHANGELOG entry for $GITHUB_REF_NAME"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "ork-cli ${GITHUB_REF_NAME#v}" --notes-file dist/NOTES.md \
+            dist/*.whl dist/*.tar.gz
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: rm -f dist/NOTES.md
+      - uses: pypa/gh-action-pypi-publish@release/v1
