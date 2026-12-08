@@ -27,7 +27,7 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "textual[syntax]>=8.2",
+    "textual[syntax]>=8.2.8",
     "httpx>=0.28",
     "websockets>=14",
     "segno>=1.6",
