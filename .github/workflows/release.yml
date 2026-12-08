@@ -29,7 +29,7 @@ jobs:
             on && /^## \[/ {exit}
             on {print}' CHANGELOG.md > dist/NOTES.md
           test -s dist/NOTES.md || { echo "no CHANGELOG entry for $GITHUB_REF_NAME"; exit 1; }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
