@@ -6,6 +6,10 @@ All notable changes to ork-cli are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+For [Ork 0.1.0](https://github.com/orkbox/ork/releases/tag/v0.1.0).
+
 ### Fixed
 
 - Attaching to a chat returned straight to the project page on Ork 0.1.0: its ttyd bridges
@@ -43,5 +47,6 @@ First public release, for [Ork 0.1.0](https://github.com/orkbox/ork/releases/tag
   (pipx, uv, pip); a daily notice when a new release is out (`ORK_CLI_NO_UPDATE_CHECK=1` turns
   it off).
 
-[Unreleased]: https://github.com/orkbox/ork-cli/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/orkbox/ork-cli/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/orkbox/ork-cli/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/orkbox/ork-cli/releases/tag/v0.1.0
