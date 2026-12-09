@@ -9,7 +9,8 @@ DEV="${ORK_DEV_DIR:-$ROOT/.dev}"
 export ORK_INSTANCE="${ORK_INSTANCE:-orkclidev}" ORK_HOME="$DEV/home" \
        ORK_PORT="${ORK_PORT:-19810}" ORK_KB_PORT="${ORK_KB_PORT:-19811}" \
        ORK_VAULT_KEY="$DEV/vault.key" ORK_NO_SCHEDULER=1 ORK_KB_LISTEN=127.0.0.1 \
-       HOME="$DEV/userhome" ORK_KB_DIR="$DEV/home/knowledgebase"
+       HOME="$DEV/userhome" ORK_KB_DIR="$DEV/home/knowledgebase" \
+       ORK_CHAT_SCOPE=1   # chats skip their own systemd scope: as a non-root user it needs polkit
 pidf() { echo "$DEV/$1.pid"; }
 running() { [ -f "$(pidf "$1")" ] && kill -0 "$(cat "$(pidf "$1")")" 2>/dev/null; }
 start() {
