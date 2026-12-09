@@ -215,3 +215,59 @@ async def test_errors_are_reported(sh):
     assert "unknown command" in sh.ui.take()
     await sh.run("cat /projects")
     assert "is a directory" in sh.ui.take()
+
+
+async def test_chat_attach_real_terminal(api, project):
+    """A real bridge to the chat's ttyd, in a pseudo-terminal: keys reach the (fake) harness and
+    Ctrl-] detaches. Ork >= 0.1.0 closes the WebSocket without ttyd's token (1008)."""
+    import os
+    import pty
+    import select
+    import time
+
+    from ork_cli import chat
+
+    await api.start_terminal(project)
+    tok = await api.terminal_token(project)
+    ws, sess = api.ws_url(project), api.token
+
+    def run(auth_token: str) -> tuple[str, str]:
+        pid, fd = pty.fork()
+        if pid == 0:        # child: the bridge owns this pseudo-terminal
+            import sys
+            sys.stdin = open(0, closefd=False)            # pytest replaced them
+            sys.stdout = open(1, "w", closefd=False)
+            try:
+                why = chat.attach(ws, sess, project, auth_token=auth_token)
+            except Exception as e:      # noqa: BLE001
+                why = f"error {e}"
+            os.write(1, f"\r\nWHY={why}\r\n".encode())
+            os._exit(0)
+        buf, t0, step = b"", time.monotonic(), 0
+        while time.monotonic() - t0 < 20 and b"WHY=" not in buf:
+            if select.select([fd], [], [], 0.2)[0]:
+                try:
+                    data = os.read(fd, 65536)
+                except OSError:
+                    break
+                if not data:
+                    break
+                buf += data
+            if step == 0 and b"fake claude" in buf:
+                os.write(fd, b"echo MARK-$((6*7))\r")
+                step = 1
+            elif step == 1 and b"MARK-42" in buf:
+                os.write(fd, chat.DETACH)
+                step = 2
+        os.waitpid(pid, 0)
+        os.close(fd)
+        txt = buf.decode(errors="replace")
+        why = txt.rsplit("WHY=", 1)[-1].splitlines()[0] if "WHY=" in txt else "(no end)"
+        return txt, why
+
+    txt, why = run(tok)
+    assert "MARK-42" in txt and why == "detached", txt[-500:]
+    if tok:      # the server protects ttyd: an empty token must be refused, and said so
+        _txt, why = run("")
+        assert "authentication failed" in why
+    await api.close_chat(project)
