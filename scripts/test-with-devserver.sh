@@ -3,7 +3,7 @@
 #   scripts/test-with-devserver.sh [pytest args]
 # Ork source: $ORK_SRC (default upstream/ork-gh, a clone of github.com/orkbox/ork).
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 src="${ORK_SRC:-$PWD/upstream/ork-gh}"
 # inside an Ork chat the environment carries the production instance's ORK_* (instance name,
 # KB port, run mode, harness user): none of them may reach the dev instance
