@@ -220,3 +220,34 @@ async def test_provisioning_screen():
         assert results == [False]
     finally:
         chat.wait_setup = real_wait
+
+
+async def test_terminal_token():
+    """Ork >= 0.1.0 protects each chat's ttyd with a credential handed out at /token: without
+    it ttyd closes the WebSocket at once (the attach bounced back to the TUI)."""
+    import httpx
+
+    from ork_cli.api import Client
+
+    def handler(req):
+        if req.url.path == "/terminal/demo/token":
+            assert "ork_sess=s3" in req.headers.get("cookie", "")
+            return httpx.Response(200, json={"token": "b3JrOnh5eg=="})
+        return httpx.Response(404, json={"error": "not found"})
+
+    c = Client("http://127.0.0.1:1", token="s3")
+    c._http = httpx.AsyncClient(base_url=c.base_url, transport=httpx.MockTransport(handler))
+    assert await c.terminal_token("demo") == "b3JrOnh5eg=="
+    assert await c.terminal_token("other") == ""        # older Ork: no token, send ""
+    await c.aclose()
+
+
+def test_closed_why():
+    from websockets.exceptions import ConnectionClosed
+    from websockets.frames import Close
+
+    from ork_cli.chat import _closed_why
+    assert _closed_why(ConnectionClosed(Close(1000, ""), None)) == "the chat ended"
+    assert _closed_why(ConnectionClosed(None, None)) == "the chat ended"
+    assert "authentication failed" in _closed_why(ConnectionClosed(Close(1008, ""), None))
+    assert "code 1011" in _closed_why(ConnectionClosed(Close(1011, "boom"), None))

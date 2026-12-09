@@ -192,7 +192,8 @@ class PlainUI(UI):
                 self.console.print("[#8a92a3]not entered[/]")
                 return
         await self.api.start_terminal(slug, new=new)
-        why = chat.attach(self.api.ws_url(slug), self.api.token, title=slug)
+        auth = await self.api.terminal_token(slug)
+        why = chat.attach(self.api.ws_url(slug), self.api.token, title=slug, auth_token=auth)
         self.console.print(f"[#8a92a3]{why}[/]")
 
     def copy(self, text: str) -> None:

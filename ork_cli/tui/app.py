@@ -99,10 +99,11 @@ class TuiUI(UI):
                                         style="#8a92a3"))
                 return
         await api.start_terminal(slug, new=new)
+        auth = await api.terminal_token(slug)
         try:
             # blocking on purpose: nothing of the TUI may draw while the chat owns the terminal
             with self.app.suspend():
-                why = chat.attach(api.ws_url(slug), api.token, slug)
+                why = chat.attach(api.ws_url(slug), api.token, slug, auth_token=auth)
         except chat.ChatError as e:
             self.error(str(e))
             return

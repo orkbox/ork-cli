@@ -288,6 +288,17 @@ class Client:
     async def remote_flush(self, slug: str) -> dict:
         return await self.post(f"/api/projects/{slug}/remote/flush")
 
+    async def terminal_token(self, slug: str) -> str:
+        """The token ttyd wants in the first WebSocket frame. Ork >= 0.1.0 starts each chat's
+        ttyd with a random credential that only its proxy knows: ttyd hands it out at /token
+        to a request the proxy authorised, and closes a WebSocket whose AuthToken differs.
+        "" when the server has none (older Ork, ORK_TTYD_AUTH=none)."""
+        try:
+            data = await self.get(f"/terminal/{quote(slug)}/token")
+        except ApiError:
+            return ""
+        return str(data.get("token") or "") if isinstance(data, dict) else ""
+
     def ws_url(self, slug: str) -> str:
         base = self.base_url.replace("https://", "wss://", 1).replace("http://", "ws://", 1)
         return f"{base}/terminal/{slug}/ws"

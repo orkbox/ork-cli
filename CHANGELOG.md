@@ -6,6 +6,13 @@ All notable changes to ork-cli are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Attaching to a chat returned straight to the project page on Ork 0.1.0: its ttyd bridges
+  require a per-chat credential, which ork-cli now fetches from `/terminal/<project>/token` and
+  sends in the first WebSocket frame. When the terminal closes the connection, the reason is
+  shown (e.g. "authentication failed") instead of "the chat ended".
+
 ## [0.1.0] - 2026-12-08
 
 First public release, for [Ork 0.1.0](https://github.com/orkbox/ork/releases/tag/v0.1.0).

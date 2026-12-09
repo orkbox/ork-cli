@@ -74,8 +74,23 @@ def _size() -> tuple[int, int]:
     return s.columns, s.lines
 
 
-def attach(ws_url: str, token: str, title: str = "", detach_hint: bool = True) -> str:
-    """Bridge stdin/stdout to the chat until detach or disconnect. Returns why it ended."""
+def _closed_why(e) -> str:
+    """Why the server closed the WebSocket, in words (1000/1001 or no code: the chat ended)."""
+    rcvd = getattr(e, "rcvd", None)
+    code = getattr(rcvd, "code", None)
+    if code in (None, 1000, 1001, 1005):
+        return "the chat ended"
+    reason = getattr(rcvd, "reason", "") or ""
+    if code == 1008:
+        return ("the terminal refused the connection (authentication failed"
+                + (f": {reason}" if reason else "") + ")")
+    return f"the terminal closed the connection (code {code}{': ' + reason if reason else ''})"
+
+
+def attach(ws_url: str, token: str, title: str = "", detach_hint: bool = True,
+           auth_token: str = "") -> str:
+    """Bridge stdin/stdout to the chat until detach or disconnect. Returns why it ended.
+    `token` is Ork's session cookie, `auth_token` ttyd's own credential (Client.terminal_token)."""
     from websockets.exceptions import ConnectionClosed, InvalidStatus
     from websockets.sync.client import connect
 
@@ -94,7 +109,7 @@ def attach(ws_url: str, token: str, title: str = "", detach_hint: bool = True) -
         raise ChatError(f"cannot connect to the chat: {e}") from e
 
     cols, rows = _size()
-    ws.send(json.dumps({"AuthToken": "", "columns": cols, "rows": rows}).encode())
+    ws.send(json.dumps({"AuthToken": auth_token, "columns": cols, "rows": rows}).encode())
 
     out = sys.stdout.buffer
     if detach_hint:
@@ -118,8 +133,8 @@ def attach(ws_url: str, token: str, title: str = "", detach_hint: bool = True) -
                     msg = msg.encode()
                 if msg[:1] == b"0":
                     os.write(1, msg[1:])
-        except ConnectionClosed:
-            pass
+        except ConnectionClosed as e:
+            why = _closed_why(e)
         except Exception as e:      # noqa: BLE001 - report anything that ends the bridge
             why = f"connection error: {e}"
         if not stopping.is_set():
